@@ -128,9 +128,13 @@ echo "$OPENSSL_SHA256  $OPENSSLSRC" | sha256sum -c -
 # authenticate the .dsc itself, so this is what ties the orig/debian
 # tarballs (and the whole source download) back to Debian.
 echo "> INFO: verifying OpenPGP signature of openssh_${OPENSSH_SIDPKG}.dsc."
+if ! command -v gpgv >/dev/null 2>&1; then
+	echo "> ERROR: gpgv is not installed; install it before running pullsrc.sh." >&2
+	exit 1
+fi
 if ! gpgv --keyring "$__dir/keys/openssh.dsc.gpg" "openssh_${OPENSSH_SIDPKG}.dsc"; then
 	echo "> ERROR: OpenPGP signature verification failed for openssh_${OPENSSH_SIDPKG}.dsc." >&2
-	echo "> gpgv installed? Signing key rotated? See keys/README.md." >&2
+	echo "> Signing key rotated? See keys/README.md." >&2
 	exit 1
 fi
 

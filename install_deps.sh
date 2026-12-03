@@ -170,7 +170,7 @@ fix_apt_sources
 apt update
 apt upgrade -y
 apt install -y --no-install-recommends lsb-release wget sudo pkgconf build-essential fakeroot \
-	dpkg-dev debhelper debhelper-compat dh-exec dh-runit ca-certificates \
+	dpkg-dev debhelper debhelper-compat dh-exec dh-runit ca-certificates gpgv \
 	libaudit-dev libedit-dev libgtk-3-dev libselinux1-dev libsystemd-dev \
 	libkrb5-dev libpam0g-dev libwrap0-dev
 
