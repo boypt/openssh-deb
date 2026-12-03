@@ -36,7 +36,7 @@ Versions are pinned in [`version.conf`](version.conf). When `OPENSSH_SIDPKG` is 
 | Component | Version | Source |
 | :--- | :--- | :--- |
 | **OpenSSH** | `10.6p2-1` | Debian Sid — auto-tracked |
-| **OpenSSL** | `3.5.9` | Static link on older distros, dynamic link on newer ones |
+| **OpenSSL** | `3.5.10` | Static link on older distros, dynamic link on newer ones |
 
 The built package version is suffixed with the target codename (e.g. `10.5p1-1~noble`) so it is clearly distinguishable from the distro's official package and won't be silently overwritten.
 
@@ -198,7 +198,7 @@ The build starts from the unmodified Debian Sid source package and applies only 
 - **Codename suffix** — `~${BUILD_CODENAME}` is appended to the version in `debian/changelog`.
 - **OpenSSL linkage** (decided at build time from the installed `libssl-dev`):
   - *Dynamic* — if `libssl-dev >= 3.0.0` and `FORCESSL` is unset: links against the system OpenSSL, no extra compilation.
-  - *Static* — if `libssl-dev < 3.0.0` or `FORCESSL=1`: builds OpenSSL `${OPENSSLVER}` from source, removes `libssl-dev` from `debian/control`, and injects `--with-ssl-dir` plus `LD_LIBRARY_PATH` into `debian/rules`.
+  - *Static* — if `libssl-dev < 3.0.0` or `FORCESSL=1`: builds OpenSSL `${OPENSSLVER}` from source (the download is verified against the pinned `OPENSSL_SHA256` by `pullsrc.sh` and again by `compile.sh`), removes `libssl-dev` from `debian/control`, and injects `--with-ssl-dir` plus `LD_LIBRARY_PATH` into `debian/rules`.
 - **Security-key / FIDO2** — if `libfido2-dev < 1.5.0`, removes it from build deps and flips `with-security-key-builtin` to `disable-security-key`.
 - **wtmpdb** — if `libwtmpdb-dev` is unavailable, strips it and `--with-wtmpdb`.
 - **init-system-helpers** — relaxes the versioned dependency from `1.66` to `1.50` when the installed version is older.

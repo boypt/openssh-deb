@@ -112,5 +112,16 @@ echo "> INFO: downloading the following sources."
 echo "${DOWNLOADLINKS[@]}" | tr " " "\n"
 wget --continue "${DOWNLOADLINKS[@]}"
 
+# Verify the OpenSSL tarball against the checksum pinned in version.conf.
+# Catches tampered, truncated or stale files (wget --continue trusts an
+# existing download) and fails loudly if the pin itself is missing, so
+# bumping OPENSSLVER without OPENSSL_SHA256 cannot slip through.
+echo "> INFO: verifying checksum of $OPENSSLSRC."
+if [[ -z ${OPENSSL_SHA256:-} ]]; then
+	echo "> ERROR: OPENSSL_SHA256 is not set in version.conf; refusing to use an unverified $OPENSSLSRC." >&2
+	exit 1
+fi
+echo "$OPENSSL_SHA256  $OPENSSLSRC" | sha256sum -c -
+
 echo "> INFO: downloading debhelper ${DEBHELPER_SIDPKG} .debs into builddep/."
 wget --continue -P "$__dir/builddep" "${DEBHELPER_LINKS[@]}"

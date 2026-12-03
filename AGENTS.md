@@ -10,7 +10,7 @@ Shell scripts that backport OpenSSH from Debian sid to older Debian/Ubuntu distr
 
 ## Version source of truth
 
-`version.conf` defines `OPENSSLVER`, pins `DEBHELPER_SIDPKG` (sid debhelper .debs; empty = auto-detect latest from the pool), and auto-detects `OPENSSH_SIDPKG` by scraping `https://deb.debian.org/debian/pool/main/o/openssh/`. It is sourced (not executed) by `compile.sh` and `pullsrc.sh`. Do not run it directly.
+`version.conf` defines `OPENSSLVER`, pins `OPENSSL_SHA256` (SHA-256 of the OpenSSL tarball — `pullsrc.sh` verifies the download against it, `compile.sh` re-verifies before extracting, and both refuse to proceed when it is empty), pins `DEBHELPER_SIDPKG` (sid debhelper .debs; empty = auto-detect latest from the pool), and auto-detects `OPENSSH_SIDPKG` by scraping `https://deb.debian.org/debian/pool/main/o/openssh/`. It is sourced (not executed) by `compile.sh` and `pullsrc.sh`. Do not run it directly.
 
 ## Key env vars
 

@@ -80,6 +80,14 @@ mkdir -p build && pushd build
 
 #### Build OPENSSL
 if [[ $STATIC_OPENSSL -eq 1 ]]; then
+	# Re-verify: downloads/ may pre-exist this run (CHECKEXISTS even allows
+	# manually placed files), so never trust it without checking the pin.
+	if [[ -z ${OPENSSL_SHA256:-} ]]; then
+		echo "Error: OPENSSL_SHA256 is not set in version.conf; refusing to use an unverified $OPENSSLSRC." >&2
+		exit 1
+	fi
+	echo "-- Verifying checksum: $OPENSSLSRC"
+	echo "$OPENSSL_SHA256  $__dir/downloads/$OPENSSLSRC" | sha256sum -c -
 	mkdir -p openssl
 	tar xfz $__dir/downloads/$OPENSSLSRC --strip-components=1 -C openssl
 	pushd openssl
