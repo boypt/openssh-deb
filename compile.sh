@@ -160,7 +160,10 @@ fi
 ## named GIDs in sysusers.d (u sshd -:nogroup) need systemd >= 244; older
 ## systemd silently fails to parse and the sshd privsep user is never created
 ## (e.g. Ubuntu 18.04 ships systemd 237)
-__systemd_ver="$(apt-cache policy systemd 2>/dev/null | awk '/Candidate:/{print $2; exit}')"
+# awk must consume the whole stream: an early `exit` closes the pipe and can
+# SIGPIPE apt-cache (exit 141), which pipefail+errexit turn into a build
+# abort — the same race install_deps.sh documents in _apt_candidate_version.
+__systemd_ver="$(apt-cache policy systemd 2>/dev/null | awk '/Candidate:/{v=$2} END{print v}')"
 [[ -z $__systemd_ver || $__systemd_ver == "(none)" ]] && __systemd_ver=0
 if dpkg --compare-versions "$__systemd_ver" lt '244~'; then
 	sed -i -E 's/^(u [^ ]+) -:[^ ]+ /\1 - /' debian/*.sysusers
