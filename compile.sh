@@ -91,7 +91,16 @@ if [[ $STATIC_OPENSSL -eq 1 ]]; then
 	mkdir -p openssl
 	tar xfz $__dir/downloads/$OPENSSLSRC --strip-components=1 -C openssl
 	pushd openssl
-	./config no-dgram no-tests shared zlib -fPIC
+	# Compile with the distro's hardening flags: dpkg-buildpackage applies
+	# them to OpenSSH itself, but this pre-build runs outside it. Configure
+	# reads CFLAGS/CPPFLAGS/LDFLAGS from the environment; empty values are
+	# fine (e.g. hardening=-all), while a missing dpkg-buildflags aborts
+	# here instead of silently building unhardened.
+	__ssl_cppflags="$(dpkg-buildflags --get CPPFLAGS)"
+	__ssl_cflags="$(dpkg-buildflags --get CFLAGS)"
+	__ssl_ldflags="$(dpkg-buildflags --get LDFLAGS)"
+	env CPPFLAGS="$__ssl_cppflags" CFLAGS="$__ssl_cflags" LDFLAGS="$__ssl_ldflags" \
+		./config no-dgram no-tests shared zlib -fPIC
 	make -j"$(nproc)"
 	OPENSSLDIR=$PWD
 	popd
