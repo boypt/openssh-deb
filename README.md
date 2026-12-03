@@ -211,7 +211,7 @@ The build starts from the unmodified Debian Sid source package and applies only 
 
 1. Find the latest Sid version:
    ```bash
-   wget -qO- http://deb.debian.org/debian/pool/main/o/openssh/ \
+   wget -qO- https://deb.debian.org/debian/pool/main/o/openssh/ \
      | grep -oP 'openssh_\K[0-9]+\.[0-9]+p[0-9]+-[0-9]+(?:~bpo[0-9]+(?:\+[0-9]+)?)?' \
      | sort -V | tail -n 1
    ```
