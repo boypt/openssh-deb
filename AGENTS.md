@@ -58,6 +58,7 @@ docker run --rm -v "$(pwd):/work" -w /work debian:buster bash -c "./install_deps
 | `build/`     | Temporary build tree (gitignored)        |
 | `output/`    | Final .deb packages                      |
 | `builddep/`  | Sid debhelper .debs downloaded by `pullsrc.sh` (gitignored) |
+| `keys/`      | Trusted PGP keys for verifying Debian `.dsc` signatures (tracked) |
 
 ## Release workflow
 
@@ -71,6 +72,10 @@ When a new upstream version is built and released:
 3. Commit the change: `git add README.md version.conf && git commit -m "bump version to <new-version>"`
 4. Tag the release: `git tag v<new-version>_b1` (prefix `v`, suffix `_b1` = build 1; increment for rebuilds)
 5. Push: `git push && git push --tags`
+
+> If `./pullsrc.sh` fails with an `.dsc` signature error after the bump,
+> Debian rotated the source-signing key (or a different uploader signed
+> the release) — refresh `keys/` following [`keys/README.md`](keys/README.md).
 
 ## Known distro-specific quirks
 

@@ -107,6 +107,14 @@ if [[ $STATIC_OPENSSL -eq 1 ]]; then
 fi
 #################
 
+## Verify the .dsc's OpenPGP signature against keys/ (downloads/ may
+## pre-exist this run; dpkg-source only enforces the checksums inside it)
+if ! gpgv --keyring "$__dir/keys/openssh.dsc.gpg" "$__dir/downloads/openssh_${OPENSSH_SIDPKG}.dsc"; then
+	echo "Error: OpenPGP signature verification failed for openssh_${OPENSSH_SIDPKG}.dsc." >&2
+	echo "       gpgv installed? Signing key rotated? See keys/README.md." >&2
+	exit 1
+fi
+
 ## Extract dpkg source
 dpkg-source -x $__dir/downloads/openssh_${OPENSSH_SIDPKG}.dsc
 pushd openssh-${OPENSSHVER}

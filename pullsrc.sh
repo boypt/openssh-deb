@@ -123,5 +123,16 @@ if [[ -z ${OPENSSL_SHA256:-} ]]; then
 fi
 echo "$OPENSSL_SHA256  $OPENSSLSRC" | sha256sum -c -
 
+# Verify the .dsc's OpenPGP signature against the trusted keys in keys/.
+# dpkg-source enforces the checksums *inside* the .dsc but cannot
+# authenticate the .dsc itself, so this is what ties the orig/debian
+# tarballs (and the whole source download) back to Debian.
+echo "> INFO: verifying OpenPGP signature of openssh_${OPENSSH_SIDPKG}.dsc."
+if ! gpgv --keyring "$__dir/keys/openssh.dsc.gpg" "openssh_${OPENSSH_SIDPKG}.dsc"; then
+	echo "> ERROR: OpenPGP signature verification failed for openssh_${OPENSSH_SIDPKG}.dsc." >&2
+	echo "> gpgv installed? Signing key rotated? See keys/README.md." >&2
+	exit 1
+fi
+
 echo "> INFO: downloading debhelper ${DEBHELPER_SIDPKG} .debs into builddep/."
 wget --continue -P "$__dir/builddep" "${DEBHELPER_LINKS[@]}"

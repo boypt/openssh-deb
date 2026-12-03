@@ -194,6 +194,7 @@ Run `./compile.sh` from a desktop terminal (`mate-terminal`), **not** over SSH. 
 
 The build starts from the unmodified Debian Sid source package and applies only the minimal compatibility shims needed for older toolchains:
 
+- **Source verification** — sources are fetched over HTTPS and the Debian `.dsc` is verified with `gpgv` against the pinned keys in [`keys/`](keys/); the `.dsc`'s own checksums then cover the orig/debian tarballs.
 - **No test or udeb packages** — `openssh-tests` is excluded (`BUILD_PACKAGES += -Nopenssh-tests`), `DEB_BUILD_PROFILES="noudeb pkg.openssh.nognome"` and `DEB_BUILD_OPTIONS="noddebs nocheck"` skip udebs, GNOME askpass, and the build-time test suite.
 - **Codename suffix** — `~${BUILD_CODENAME}` is appended to the version in `debian/changelog`.
 - **OpenSSL linkage** (decided at build time from the installed `libssl-dev`):
