@@ -77,29 +77,17 @@ fix_apt_sources() {
             fi
         }
 
-        # Comment out debian-security lines (archive.debian.org does not carry
-        # bullseye-security yet; avoids apt update hitting a 404).
-        _mask_security() {
-            local f
-            for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
-                [[ -f "$f" ]] || continue
-                if grep -q "debian-security" "$f" 2>/dev/null; then
-                    echo "[fix-apt]   $f: commenting out debian-security line"
-                    sed -i '/debian-security/s/^/#/' "$f"
-                fi
-            done
-        }
-
         case "${codename}" in
             buster|bullseye)
                 # buster and bullseye are fully archived on archive.debian.org
                 # (main, updates, backports and security), so switch
-                # unconditionally - no probing needed.
+                # unconditionally - no probing needed. Keep the security
+                # pocket enabled: it carries the matching -dev packages
+                # (e.g. libsystemd-dev, libkrb5-dev) for the runtime libs
+                # from -updates/-backports. Masking it leaves apt with
+                # unresolvable strict-version dependencies.
                 echo "[fix-apt] EOL codename detected: ${codename} (ID=debian), switching to archive.debian.org..."
                 _switch_to_archive
-                if [[ "$codename" == "bullseye" ]]; then
-                    _mask_security
-                fi
                 _add_backports
                 _fix_apt_eol_fixed=1
                 ;;
@@ -170,7 +158,7 @@ fix_apt_sources
 apt update
 apt upgrade -y
 apt install -y --no-install-recommends lsb-release wget sudo pkgconf build-essential fakeroot \
-	dpkg-dev debhelper debhelper-compat dh-exec dh-runit ca-certificates \
+	dpkg-dev debhelper debhelper-compat dh-exec dh-runit ca-certificates gpgv \
 	libaudit-dev libedit-dev libgtk-3-dev libselinux1-dev libsystemd-dev \
 	libkrb5-dev libpam0g-dev libwrap0-dev
 

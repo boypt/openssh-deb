@@ -36,7 +36,7 @@ Versions are pinned in [`version.conf`](version.conf). When `OPENSSH_SIDPKG` is 
 | Component | Version | Source |
 | :--- | :--- | :--- |
 | **OpenSSH** | `10.6p2-1` | Debian Sid — auto-tracked |
-| **OpenSSL** | `3.5.9` | Static link on older distros, dynamic link on newer ones |
+| **OpenSSL** | `3.5.10` | Static link on older distros, dynamic link on newer ones |
 
 The built package version is suffixed with the target codename (e.g. `10.5p1-1~noble`) so it is clearly distinguishable from the distro's official package and won't be silently overwritten.
 
@@ -194,15 +194,16 @@ Run `./compile.sh` from a desktop terminal (`mate-terminal`), **not** over SSH. 
 
 The build starts from the unmodified Debian Sid source package and applies only the minimal compatibility shims needed for older toolchains:
 
+- **Source verification** — sources are fetched over HTTPS and the Debian `.dsc` is verified with `gpgv` against the pinned keys in [`keys/`](keys/); the `.dsc`'s own checksums then cover the orig/debian tarballs.
 - **No test or udeb packages** — `openssh-tests` is excluded (`BUILD_PACKAGES += -Nopenssh-tests`), `DEB_BUILD_PROFILES="noudeb pkg.openssh.nognome"` and `DEB_BUILD_OPTIONS="noddebs nocheck"` skip udebs, GNOME askpass, and the build-time test suite.
 - **Codename suffix** — `~${BUILD_CODENAME}` is appended to the version in `debian/changelog`.
 - **OpenSSL linkage** (decided at build time from the installed `libssl-dev`):
   - *Dynamic* — if `libssl-dev >= 3.0.0` and `FORCESSL` is unset: links against the system OpenSSL, no extra compilation.
-  - *Static* — if `libssl-dev < 3.0.0` or `FORCESSL=1`: builds OpenSSL `${OPENSSLVER}` from source, removes `libssl-dev` from `debian/control`, and injects `--with-ssl-dir` plus `LD_LIBRARY_PATH` into `debian/rules`.
+  - *Static* — if `libssl-dev < 3.0.0` or `FORCESSL=1`: builds OpenSSL `${OPENSSLVER}` from source with the distro's `dpkg-buildflags` hardening flags (CFLAGS/CPPFLAGS/LDFLAGS — stack protector, FORTIFY, relro, …), verifies the download against the pinned `OPENSSL_SHA256` in `pullsrc.sh` and `compile.sh`, removes `libssl-dev` from `debian/control`, and injects `--with-ssl-dir` plus `LD_LIBRARY_PATH` into `debian/rules`.
 - **Security-key / FIDO2** — if `libfido2-dev < 1.5.0`, removes it from build deps and flips `with-security-key-builtin` to `disable-security-key`.
 - **wtmpdb** — if `libwtmpdb-dev` is unavailable, strips it and `--with-wtmpdb`.
 - **init-system-helpers** — relaxes the versioned dependency from `1.66` to `1.50` when the installed version is older.
-- **EOL apt sources** — `install_deps.sh` automatically rewrites EOL Debian sources to `archive.debian.org` (including `-backports`), unconditionally for both `buster` and `bullseye`; bullseye-security is commented out as archive.debian.org does not carry it yet. The retired `switch_archive_sources.sh` is no longer needed.
+- **EOL apt sources** — `install_deps.sh` automatically rewrites EOL Debian sources to `archive.debian.org` (including `-backports`), unconditionally for both `buster` and `bullseye`; the `archive.debian.org` security pocket stays enabled (it now serves `bullseye-security` and provides the `-dev` packages matching the runtime libs from `-updates`/`-backports`). The retired `switch_archive_sources.sh` is no longer needed.
 - **Additional portability shims in `compile.sh`** — handles `libcrypt-dev`, `dh-runit`/`runit-helper`, `systemd` sysusers, and non-merged-`/usr` layouts as needed.
 
 ---
@@ -211,7 +212,7 @@ The build starts from the unmodified Debian Sid source package and applies only 
 
 1. Find the latest Sid version:
    ```bash
-   wget -qO- http://deb.debian.org/debian/pool/main/o/openssh/ \
+   wget -qO- https://deb.debian.org/debian/pool/main/o/openssh/ \
      | grep -oP 'openssh_\K[0-9]+\.[0-9]+p[0-9]+-[0-9]+(?:~bpo[0-9]+(?:\+[0-9]+)?)?' \
      | sort -V | tail -n 1
    ```
